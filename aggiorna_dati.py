@@ -112,8 +112,9 @@ def controlla(elementi):
         raise ValueError(f"solo {len(elementi)} elementi")
     if not any(el["tags"].get("amenity") == "bank" and "atm" not in el["tags"] for el in elementi):
         raise ValueError("file di una versione precedente, senza le banche")
-    if not any(el["tags"].get("toilets") == "yes" and "toilets:access" not in el["tags"]
-               and el["tags"].get("railway") not in ("station", "halt") for el in elementi):
+    # Un bar senza bancomat e senza toilets:access c'è solo se si raccolgono tutti i toilets=yes
+    if not any(el["tags"].get("toilets") == "yes" and el["tags"].get("amenity") in ("bar", "cafe", "restaurant")
+               and "toilets:access" not in el["tags"] and el["tags"].get("atm") != "yes" for el in elementi):
         raise ValueError("file di una versione precedente, senza i bagni nei locali")
 
 

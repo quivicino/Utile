@@ -190,9 +190,10 @@
     bagno: { nome: "Bagno", nessuno: "Nessun bagno", segno: "WC" },
     acqua: { nome: "Fontanella", nessuno: "Nessuna fontanella", segno: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 2.5S5 10.6 5 15a7 7 0 0 0 14 0c0-4.4-7-12.5-7-12.5Z" fill="currentColor"/></svg>' }
   };
-  const visibili = () => stato.voci.filter((v) => $("c-" + v.categoria).checked &&
+  const visibili = () => stato.voci.filter((v) => $(v.probabile ? "c-probabile" : "c-" + v.categoria).checked &&
     (v.categoria !== "bancomat" || !$("f-versamento").checked || QU.versa(v)) && (!$("f-rotelle").checked || QU.accessibile(v)));
 
+  const classe = (v) => v.categoria + (v.probabile ? " probabile" : "");
   function linkNavigatore(v) {
     const dove = v.lat.toFixed(6) + "," + v.lon.toFixed(6);
     return $("navigatore").value === "apple"
@@ -235,7 +236,7 @@
     if (aperto) aperto.close();
     for (const v of voci) {
       L.marker([v.lat, v.lon], {
-        icon: L.divIcon({ className: "mk-box", html: `<div class="mk ${v.categoria}">${CATEGORIE[v.categoria].segno}${v.quanti > 1 ? `<i>${v.quanti}</i>` : ""}</div>`, iconSize: [32, 32] }),
+        icon: L.divIcon({ className: "mk-box", html: `<div class="mk ${classe(v)}">${CATEGORIE[v.categoria].segno}${v.quanti > 1 ? `<i>${v.quanti}</i>` : ""}</div>`, iconSize: [32, 32] }),
         title: QU.titolo(v), alt: CATEGORIE[v.categoria].nome + ": " + QU.titolo(v)
       }).on("click", () => apriRiquadro(v)).addTo(livelli.voci);
     }
@@ -255,7 +256,7 @@
     for (const v of voci) {
       const li = document.createElement("li");
       li.innerHTML = `<button type="button" class="voce">
-        <span class="icona ${v.categoria}">${CATEGORIE[v.categoria].segno}</span>
+        <span class="icona ${classe(v)}">${CATEGORIE[v.categoria].segno}</span>
         <span class="voce-testo"><b>${esc(QU.titolo(v))}</b>${QU.sottotitolo(v) === QU.titolo(v) ? "" : `<small>${esc(QU.sottotitolo(v))}</small>`}
           ${QU.dettagli(v).filter(([nome, t]) => nome !== "Banca" || t === QU.NON_INDICATO)
             .map(([nome, t]) => `<small>${nome}: ${valore(t)}</small>`).join("")}</span>
@@ -275,7 +276,9 @@
     b.addEventListener("click", () => {
       const c = CATEGORIE[b.dataset.vicino];
       if (!stato.caricato) { toast(stato.centro ? "I dati non sono ancora arrivati." : "Serve la tua posizione, oppure cerca un indirizzo."); return; }
-      const v = visibili().find((x) => x.categoria === b.dataset.vicino);
+      // Un bancomat solo probabile si propone se non ce n'è nessuno confermato
+      const vicini = visibili().filter((x) => x.categoria === b.dataset.vicino);
+      const v = vicini.find((x) => !x.probabile) || vicini[0];
       if (v) mostra(v);
       else toast(c.nessuno + " entro " + QU.formattaDistanza(stato.raggio) + ($("filtri-num").hidden ? ". Prova ad allargare il raggio." : " con i filtri scelti."));
     });

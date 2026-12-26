@@ -119,6 +119,8 @@ body .topbar { background: linear-gradient(90deg, #000000 0%, #000080 18%, #0000
 .bagno { --tipo: #8e24aa; }
 .acqua { --tipo: #0277a8; }
 .fab-azioni .pill-azione, .mk, .icona, .pallino { background: var(--tipo); }
+/* bancomat probabile: stesso segno, ma vuoto e tratteggiato */
+.mk.probabile, .icona.probabile, .pallino.probabile { background: #fff; color: var(--tipo); border: 2px dashed var(--tipo); }
 .pallino { flex: none; width: 14px; height: 14px; border-radius: 4px; }
 
 .mk-box { display: grid; place-items: center; }

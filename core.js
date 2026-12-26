@@ -34,7 +34,7 @@
     const a = `(around:${Math.round(raggio)},${lat.toFixed(6)},${lon.toFixed(6)})`;
     return `[out:json][timeout:25];
 (
-  nwr["amenity"~"^(atm|toilets|drinking_water)$"]${a};
+  nwr["amenity"~"^(atm|bank|post_office|toilets|drinking_water)$"]${a};
   nwr["atm"="yes"]${a};
   nwr["toilets"="yes"]["toilets:access"~"^(yes|public|permissive)$"]${a};
   nwr["toilets"="yes"]["railway"~"^(station|halt)$"]${a};
@@ -117,7 +117,9 @@ out tags bb;`;
 
   function leggiBancomat(t) {
     const atm = t.amenity === "atm";
-    if (!atm && t.atm !== "yes") return null;
+    // Banche e uffici postali di cui OpenStreetMap non dice né che hanno il bancomat né che non ce l'hanno
+    const probabile = !t.atm && (t.amenity === "bank" || t.amenity === "post_office") && !/banca d.italia/i.test(t.name || "");
+    if (!atm && t.atm !== "yes" && !probabile) return null;
     if (chiuso(t.access)) return null;
     let tipo, banca, sede = null;
     if (atm) {
@@ -139,7 +141,7 @@ out tags bb;`;
       sede = primo(t.name, t.brand, t.operator);
     }
     return {
-      categoria: "bancomat", tipo, banca, sede,
+      categoria: "bancomat", tipo, banca, sede, probabile,
       via: t["addr:street"] ? t["addr:street"] + (t["addr:housenumber"] ? " " + t["addr:housenumber"] : "") : null,
       // Gli orari e l'accesso di una banca o di un negozio non sono per forza quelli dello sportello:
       // si tengono separati e l'app lo scrive.
@@ -162,7 +164,8 @@ out tags bb;`;
    * - sportelli della stessa banca entro 20 m: una voce sola, che dice quanti sono;
    * - la stessa sede segnata due volte (punto + edificio) entro 40 m: una voce sola;
    * - sportello e sede entro 40 m (25 m se la banca di uno dei due non è nota): resta lo sportello,
-   *   che ha la posizione precisa, completato con i dati della sede.
+   *   che ha la posizione precisa, completato con i dati della sede;
+   * - una banca con il bancomat solo probabile sparisce se lì vicino ce n'è uno confermato della stessa banca.
    */
   function unisciBancomat(voci) {
     const k = (v) => chiaveBanca(v.banca);
@@ -174,7 +177,8 @@ out tags bb;`;
       });
       if (g) { g.quanti++; completa(g, v); } else sportelli.push({ ...v });
     }
-    for (const v of voci.filter((x) => x.tipo !== "sportello")) {
+    // Prima le sedi confermate: se la stessa banca è segnata due volte, vince quella con il bancomat certo
+    for (const v of voci.filter((x) => x.tipo !== "sportello").sort((a, b) => a.probabile - b.probabile)) {
       const g = sedi.find((s) => {
         const stessa = k(s) || k(v) ? k(s) === k(v) : s.sede && v.sede && s.sede.toLowerCase() === v.sede.toLowerCase();
         return stessa && distanzaRiquadri(s.bbox, v.bbox) <= 40;
@@ -182,7 +186,7 @@ out tags bb;`;
       if (g) completa(g, v); else sedi.push({ ...v });
     }
     // Prima le sedi con la banca nota, così uno sportello senza nome va alla banca e non al negozio accanto
-    sedi.sort((a, b) => (k(b) ? 1 : 0) - (k(a) ? 1 : 0));
+    sedi.sort((a, b) => (k(b) ? 1 : 0) - (k(a) ? 1 : 0) || a.probabile - b.probabile);
     const rimaste = [];
     for (const s of sedi) {
       const ks = k(s);
@@ -277,6 +281,7 @@ out tags bb;`;
     const clienti = v.soloClienti ? " · solo clienti" : "";
     if (v.categoria === "bagno") return (v.tipo === "bagno" ? "Bagno pubblico" : "Presso " + (v.sede || "un luogo aperto al pubblico")) + clienti;
     if (v.categoria === "acqua") return ETICHETTA_ACQUA[v.tipo] + clienti;
+    if (v.probabile) return (v.tipo === "posta" ? "Ufficio postale" : "Banca") + " · bancomat probabile, non confermato";
     const t = v.quanti > 1 ? v.quanti + " sportelli vicini" : ETICHETTA[v.tipo];
     const dove = v.sede && v.sede !== titolo(v) ? v.sede : v.via;
     return dove ? t + " · " + dove : t;

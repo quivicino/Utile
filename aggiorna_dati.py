@@ -60,7 +60,7 @@ def scarica(bbox):
     # Stessi filtri di queryOverpass in core.js
     q = f"""[out:json][timeout:300];
 (
-  nwr["amenity"~"^(atm|toilets|drinking_water)$"]{a};
+  nwr["amenity"~"^(atm|bank|post_office|toilets|drinking_water)$"]{a};
   nwr["atm"="yes"]{a};
   nwr["toilets"="yes"]["toilets:access"~"^(yes|public|permissive)$"]{a};
   nwr["toilets"="yes"]["railway"~"^(station|halt)$"]{a};
@@ -107,6 +107,14 @@ def nuovo(nome, bbox):
 _copia = None
 
 
+def controlla(elementi):
+    """Scarta i file incompleti o fatti prima che si raccogliessero anche tutte le banche."""
+    if len(elementi) < MINIMO:
+        raise ValueError(f"solo {len(elementi)} elementi")
+    if not any(el["tags"].get("amenity") == "bank" and "atm" not in el["tags"] for el in elementi):
+        raise ValueError("file di una versione precedente, senza le banche")
+
+
 def dal_computer(nome, bbox):
     global _copia
     if not COPIA_PC:
@@ -127,8 +135,7 @@ def dal_computer(nome, bbox):
                 and b["maxlon"] >= w - MARGINE and b["minlon"] <= e + MARGINE)
 
     elementi = [snellisci(el) for el in _copia["elements"] if dentro(el)]
-    if len(elementi) < MINIMO:
-        raise ValueError(f"solo {len(elementi)} elementi")
+    controlla(elementi)
     return {"aggiornato": base, "elements": elementi}
 
 
@@ -138,8 +145,7 @@ def pubblicato(nome, bbox):
     req = urllib.request.Request(f"{SITO}/dati/{nome}.json", headers={"User-Agent": USER_AGENT})
     with urllib.request.urlopen(req, timeout=60) as r:
         j = json.load(r)
-    if len(j["elements"]) < MINIMO:
-        raise ValueError("file pubblicato incompleto")
+    controlla(j["elements"])
     return j
 
 

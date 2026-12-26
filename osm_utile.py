@@ -30,11 +30,12 @@ USCITA = os.path.join(CARTELLA, "uscita", "utile.json.gz")
 
 # Prima scrematura veloce, poi serve(): stessi filtri di queryOverpass in core.js
 FILTRO = [("amenity", "atm"), ("amenity", "toilets"), ("amenity", "drinking_water"),
+          ("amenity", "bank"), ("amenity", "post_office"),
           ("atm", "yes"), ("toilets", "yes"), ("drinking_water", "yes")]
 
 
 def serve(t):
-    if t.get("amenity") in ("atm", "toilets", "drinking_water") or t.get("atm") == "yes":
+    if t.get("amenity") in ("atm", "bank", "post_office", "toilets", "drinking_water") or t.get("atm") == "yes":
         return True
     if t.get("toilets") == "yes" and (t.get("toilets:access") in ("yes", "public", "permissive")
                                       or t.get("railway") in ("station", "halt")):

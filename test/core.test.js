@@ -90,3 +90,12 @@ test("fontanelle: solo acqua potabile, doppioni entro 5 m, categorie diverse mai
   assert.equal(det(r[0])["Adatta a riempire bottiglie"], "sì");
   assert.equal(QU.sottotitolo(r[2]), "Sorgente con acqua potabile");
 });
+
+test("banche e poste senza indicazione: bancomat probabile, ma non se atm=no o se ce n'è già uno confermato", () => {
+  const r = cerca(punto(0, 0, { amenity: "bank", name: "BNL" }), punto(200, 0, { amenity: "post_office" }),
+    punto(400, 0, { amenity: "bank", name: "BPER", atm: "no" }), punto(500, 0, { amenity: "bank", name: "Banca d'Italia" }),
+    punto(600, 0, { amenity: "bank", name: "UniCredit" }), punto(610, 0, { amenity: "atm", operator: "Unicredit" }),
+    punto(800, 0, { amenity: "bank", name: "Banco BPM" }), punto(805, 0, { amenity: "bank", name: "BPM", atm: "yes" }));
+  assert.deepEqual(r.map((v) => [v.banca, !!v.probabile]), [["BNL", true], ["Poste Italiane", true], ["Unicredit", false], ["BPM", false]]);
+  assert.equal(QU.sottotitolo(r[0]), "Banca · bancomat probabile, non confermato");
+});

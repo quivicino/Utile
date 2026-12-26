@@ -68,11 +68,11 @@ test("ordine per distanza, raggio e orari in italiano", () => {
   assert.equal(QU.testoOrari("Mo-Fr 08:20-13:35; Sa,Su off"), "lun-ven 08:20-13:35; sab, dom chiuso");
 });
 
-test("bagni: pubblici sì, riservati ai clienti di un bar o privati no", () => {
+test("bagni: pubblici, nei locali aperti a tutti o per clienti; privati no", () => {
   const r = cerca(punto(0, 0, { amenity: "toilets", fee: "yes", charge: "1 EUR", changing_table: "yes", wheelchair: "yes" }),
     punto(200, 0, { amenity: "cafe", toilets: "yes" }), punto(300, 0, { amenity: "toilets", access: "private" }),
     punto(400, 0, { amenity: "townhall", toilets: "yes", "toilets:access": "yes", name: "Municipio" }));
-  assert.deepEqual(r.map(QU.sottotitolo), ["Bagno pubblico", "Presso Municipio"]);
+  assert.deepEqual(r.map(QU.sottotitolo), ["Bagno pubblico", "In un locale · accesso non indicato", "Presso Municipio · aperto a tutti"]);
   assert.deepEqual(det(r[0]), { Costo: "a pagamento (1 EUR)", Orari: "non indicato", "Sedia a rotelle": "sì", Fasciatoio: "sì" });
 });
 
@@ -98,4 +98,12 @@ test("banche e poste senza indicazione: bancomat probabile, ma non se atm=no o s
     punto(800, 0, { amenity: "bank", name: "Banco BPM" }), punto(805, 0, { amenity: "bank", name: "BPM", atm: "yes" }));
   assert.deepEqual(r.map((v) => [v.banca, !!v.probabile]), [["BNL", true], ["Poste Italiane", true], ["Unicredit", false], ["BPM", false]]);
   assert.equal(QU.sottotitolo(r[0]), "Banca · bancomat probabile, non confermato");
+});
+
+test("bagni nei locali: due bar confinanti restano due, il bar vicino a un bagno pubblico resta", () => {
+  const bar = (n, name, altro) => punto(n, 0, { amenity: "bar", toilets: "yes", name, ...altro });
+  const r = cerca(bar(0, "Bar Uno", { "toilets:access": "customers" }), bar(8, "Bar Due"), punto(30, 0, { amenity: "toilets" }),
+    bar(100, "Casa", { access: "private" }), bar(200, "Bar Tre", { "toilets:access": "no" }), punto(300, 0, { amenity: "toilets", access: "customers" }));
+  assert.deepEqual(r.map((v) => [v.gruppo, QU.sottotitolo(v)]), [["clienti", "Presso Bar Uno · solo clienti"],
+    ["clienti", "Presso Bar Due · accesso non indicato"], ["pubblico", "Bagno pubblico"], ["clienti", "Bagno per i clienti"]]);
 });

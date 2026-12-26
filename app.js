@@ -190,10 +190,13 @@
     bagno: { nome: "Bagno", nessuno: "Nessun bagno", segno: "WC" },
     acqua: { nome: "Fontanella", nessuno: "Nessuna fontanella", segno: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 2.5S5 10.6 5 15a7 7 0 0 0 14 0c0-4.4-7-12.5-7-12.5Z" fill="currentColor"/></svg>' }
   };
-  const visibili = () => stato.voci.filter((v) => $(v.probabile ? "c-probabile" : "c-" + v.categoria).checked &&
+  const casella = (v) => v.probabile ? "c-probabile" : v.gruppo && v.gruppo !== "pubblico" ? "c-bagno-" + v.gruppo : "c-" + v.categoria;
+  // Da proporre solo se non c'è di meglio: bancomat non confermati, bagni per clienti o con accesso non indicato
+  const ripiego = (v) => v.probabile || v.gruppo === "clienti";
+  const visibili = () => stato.voci.filter((v) => $(casella(v)).checked &&
     (v.categoria !== "bancomat" || !$("f-versamento").checked || QU.versa(v)) && (!$("f-rotelle").checked || QU.accessibile(v)));
 
-  const classe = (v) => v.categoria + (v.probabile ? " probabile" : "");
+  const classe = (v) => v.categoria + (v.probabile ? " probabile" : v.gruppo ? " " + v.gruppo : "");
   function linkNavigatore(v) {
     const dove = v.lat.toFixed(6) + "," + v.lon.toFixed(6);
     return $("navigatore").value === "apple"
@@ -276,9 +279,8 @@
     b.addEventListener("click", () => {
       const c = CATEGORIE[b.dataset.vicino];
       if (!stato.caricato) { toast(stato.centro ? "I dati non sono ancora arrivati." : "Serve la tua posizione, oppure cerca un indirizzo."); return; }
-      // Un bancomat solo probabile si propone se non ce n'è nessuno confermato
       const vicini = visibili().filter((x) => x.categoria === b.dataset.vicino);
-      const v = vicini.find((x) => !x.probabile) || vicini[0];
+      const v = vicini.find((x) => !ripiego(x)) || vicini[0];
       if (v) mostra(v);
       else toast(c.nessuno + " entro " + QU.formattaDistanza(stato.raggio) + ($("filtri-num").hidden ? ". Prova ad allargare il raggio." : " con i filtri scelti."));
     });

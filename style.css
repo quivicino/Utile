@@ -73,6 +73,9 @@ body .topbar { background: linear-gradient(90deg, #000000 0%, #000080 18%, #0000
   position: fixed; left: 10px; top: calc(64px + env(safe-area-inset-top, 0px)); z-index: 1300;
   width: var(--largo-70); padding: 10px; border-radius: 14px;
   background: var(--superficie); color: var(--testo); box-shadow: var(--ombra); border: 1px solid var(--bordo);
+  /* si ferma sopra i pulsanti in basso; se non ci sta tutto, scorre */
+  max-height: calc(100vh - 170px); max-height: calc(100dvh - 170px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  overflow-y: auto; overscroll-behavior: contain;
 }
 .filtri-titolo { margin: 2px 6px 4px; font: 700 16px/1.2 var(--font-display); }
 .filtri-lista label { display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 3px 6px; font: 500 16px/1.2 var(--font-body); }
@@ -121,6 +124,9 @@ body .topbar { background: linear-gradient(90deg, #000000 0%, #000080 18%, #0000
 .fab-azioni .pill-azione, .mk, .icona, .pallino { background: var(--tipo); }
 /* bancomat probabile: stesso segno, ma vuoto e tratteggiato */
 .mk.probabile, .icona.probabile, .pallino.probabile { background: #fff; color: var(--tipo); border: 2px dashed var(--tipo); }
+/* bagni nei locali: tondi; vuoti se per clienti o con accesso non indicato */
+.mk.aperto, .icona.aperto, .pallino.aperto, .mk.clienti, .icona.clienti, .pallino.clienti { border-radius: 50%; }
+.mk.clienti, .icona.clienti, .pallino.clienti { background: #fff; color: var(--tipo); border: 2px solid var(--tipo); }
 .pallino { flex: none; width: 14px; height: 14px; border-radius: 4px; }
 
 .mk-box { display: grid; place-items: center; }

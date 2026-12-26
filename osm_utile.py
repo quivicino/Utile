@@ -37,8 +37,7 @@ FILTRO = [("amenity", "atm"), ("amenity", "toilets"), ("amenity", "drinking_wate
 def serve(t):
     if t.get("amenity") in ("atm", "bank", "post_office", "toilets", "drinking_water") or t.get("atm") == "yes":
         return True
-    if t.get("toilets") == "yes" and (t.get("toilets:access") in ("yes", "public", "permissive")
-                                      or t.get("railway") in ("station", "halt")):
+    if t.get("toilets") == "yes":
         return True
     return t.get("drinking_water") == "yes" and (
         t.get("amenity") == "fountain" or t.get("man_made") in ("water_tap", "water_well") or t.get("natural") == "spring")

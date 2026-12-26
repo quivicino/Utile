@@ -3,7 +3,7 @@
  */
 window.QU_CONFIG = {
   // Versione mostrata in fondo alla pagina Elenco. Aumentala a ogni aggiornamento (e cambia CACHE in sw.js).
-  versione: "0.3 (bozza)",
+  versione: "0.4 (bozza)",
 
   // Raggio di ricerca iniziale in metri
   raggioMetri: 1000,

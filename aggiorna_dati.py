@@ -62,8 +62,7 @@ def scarica(bbox):
 (
   nwr["amenity"~"^(atm|bank|post_office|toilets|drinking_water)$"]{a};
   nwr["atm"="yes"]{a};
-  nwr["toilets"="yes"]["toilets:access"~"^(yes|public|permissive)$"]{a};
-  nwr["toilets"="yes"]["railway"~"^(station|halt)$"]{a};
+  nwr["toilets"="yes"]{a};
   nwr["drinking_water"="yes"]["amenity"="fountain"]{a};
   nwr["drinking_water"="yes"]["man_made"~"^(water_tap|water_well)$"]{a};
   nwr["drinking_water"="yes"]["natural"="spring"]{a};
@@ -108,11 +107,14 @@ _copia = None
 
 
 def controlla(elementi):
-    """Scarta i file incompleti o fatti prima che si raccogliessero anche tutte le banche."""
+    """Scarta i file incompleti o fatti prima che si raccogliessero anche tutte le banche e i bagni nei locali."""
     if len(elementi) < MINIMO:
         raise ValueError(f"solo {len(elementi)} elementi")
     if not any(el["tags"].get("amenity") == "bank" and "atm" not in el["tags"] for el in elementi):
         raise ValueError("file di una versione precedente, senza le banche")
+    if not any(el["tags"].get("toilets") == "yes" and "toilets:access" not in el["tags"]
+               and el["tags"].get("railway") not in ("station", "halt") for el in elementi):
+        raise ValueError("file di una versione precedente, senza i bagni nei locali")
 
 
 def dal_computer(nome, bbox):

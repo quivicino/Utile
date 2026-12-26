@@ -10,7 +10,7 @@ OpenStreetMap. Le stesse ricerche stanno in `core.js` (`queryOverpass`), `aggior
 | Tipo | Cosa si cerca | Dettagli |
 |---|---|---|
 | Bancomat | `amenity=atm`, `atm=yes`; come «probabili» `amenity=bank` e `amenity=post_office` senza `atm` | banca, orari, versamento contanti, sedia a rotelle |
-| Bagni | `amenity=toilets`; `toilets=yes` solo se aperti a tutti o in stazione | costo, orari, sedia a rotelle, fasciatoio |
+| Bagni | `amenity=toilets`; `toilets=yes` in un locale, distinti tra aperti a tutti (`toilets:access=yes`, o in stazione) e per clienti o con accesso non indicato | costo, orari, sedia a rotelle, fasciatoio |
 | Fontanelle | `amenity=drinking_water`; fontane, rubinetti, pozzi e sorgenti con `drinking_water=yes` | orari, bottiglie, sedia a rotelle |
 
 Se un dato manca c'è scritto «non indicato». Se si conoscono solo gli orari o l'accesso della banca (o del luogo che ospita),
@@ -28,7 +28,7 @@ Le regole stanno in `core.js`, funzioni `unisci…`:
 - banche diverse e note non vengono mai unite; sportelli della stessa banca entro 20 m diventano una voce con il loro numero;
 - sportello e banca (o ufficio, o negozio) entro 40 m, 25 m se la banca di uno dei due non è nota: resta lo sportello, completato con i dati della sede;
 - una banca o un ufficio postale «probabile» sparisce se vicino ha un bancomat confermato della stessa banca;
-- bagni entro 15 m (uomini e donne, punto ed edificio) e fontanelle entro 5 m: una voce sola.
+- bagni entro 15 m (uomini e donne, punto ed edificio) e fontanelle entro 5 m: una voce sola; locali diversi restano separati.
 
 ## File
 

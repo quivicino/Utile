@@ -90,7 +90,7 @@ out tags bb;`;
     const proprio = t.amenity === "toilets";
     if (!proprio && t.toilets !== "yes") return null;
     const accesso = (proprio ? t.access : t["toilets:access"]) || null;
-    if (chiuso(accesso || t.access)) return null;
+    if (chiuso(accesso || t.access) || (!proprio && accesso === "key")) return null;
     const stazione = !proprio && /^(station|halt)$/.test(t.railway || "");
     const aperto = /^(yes|public|permissive)$/.test(accesso || "") || (stazione && !accesso);
     return {

@@ -103,7 +103,7 @@ test("banche e poste senza indicazione: bancomat probabile, ma non se atm=no o s
 test("bagni nei locali: due bar confinanti restano due, il bar vicino a un bagno pubblico resta", () => {
   const bar = (n, name, altro) => punto(n, 0, { amenity: "bar", toilets: "yes", name, ...altro });
   const r = cerca(bar(0, "Bar Uno", { "toilets:access": "customers" }), bar(8, "Bar Due"), punto(30, 0, { amenity: "toilets" }),
-    bar(100, "Casa", { access: "private" }), bar(200, "Bar Tre", { "toilets:access": "no" }), punto(300, 0, { amenity: "toilets", access: "customers" }));
+    bar(100, "Casa", { access: "private" }), bar(200, "Bar Tre", { "toilets:access": "no" }), bar(250, "Bar Quattro", { "toilets:access": "key" }), punto(300, 0, { amenity: "toilets", access: "customers" }));
   assert.deepEqual(r.map((v) => [v.gruppo, QU.sottotitolo(v)]), [["clienti", "Presso Bar Uno · solo clienti"],
     ["clienti", "Presso Bar Due · accesso non indicato"], ["pubblico", "Bagno pubblico"], ["clienti", "Bagno per i clienti"]]);
 });

@@ -35,6 +35,7 @@ Le regole stanno in `core.js`, funzioni `unisci…`:
 - `qui-tema.css`, `colori-notturni.js`: uguali in tutte le app Qui, non modificarli qui · `bussola.js`: da Qui Parking
 - `icon.svg`, `logo.svg` e PNG: logo a spirale, gradiente blu `#0000ff` → turchese `#00d6b9`
 - `leaflet/`: Leaflet 1.9.4 · `sw.js`, `manifest.webmanifest`: installazione come app
+- `osm_utile.py`, `aggiungi_utile.ps1`: estrazione dal PBF e sua pianificazione giornaliera sul computer di paolo
 - `test/core.test.js`: prove della logica (`node --test test/core.test.js`)
 
 ## Pubblicazione

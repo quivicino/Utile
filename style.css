@@ -140,7 +140,7 @@ body .topbar { background: linear-gradient(90deg, #000000 0%, #000080 18%, #0000
 }
 .lontano .mk { width: 16px; height: 16px; border-radius: 5px; font-size: 0; }
 .lontano .mk i, .lontano .mk svg { display: none; }
-.mk.bagno, .mk.wc { font-size: 14px; }
+#mappa:not(.lontano) :is(.mk.bagno, .mk.wc) { font-size: 14px; }
 .io-box { position: relative; width: 22px; height: 22px; }
 .io { position: relative; width: 22px; height: 22px; border-radius: 50%; background: #0306ff; border: 3px solid #fff; box-shadow: 0 0 0 8px rgba(3, 6, 255, .18); }
 .io-cono {

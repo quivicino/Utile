@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
   <title>Qui Utile</title>
-  <meta name="description" content="Bancomat, bagni pubblici e fontanelle vicino a te, sulla mappa e in elenco per distanza">
+  <meta name="description" content="Bancomat, bagni pubblici, fontanelle e bar vicino a te, sulla mappa e in elenco per distanza">
   <meta name="theme-color" content="#000000">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="favicon-64.png" type="image/png">
@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="leaflet/leaflet.css">
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=6">
   <link rel="stylesheet" href="qui-tema.css?v=1">
   <script src="colori-notturni.js?v=2" data-chiave="quiutile.notturni"></script>
 </head>
@@ -38,11 +38,11 @@
           <label><input type="checkbox" id="c-bancomat" checked><i class="pallino bancomat"></i><span>Bancomat</span></label>
           <label><input type="checkbox" id="c-probabile" checked><i class="pallino bancomat probabile"></i><span>Bancomat probabili, non confermati</span></label>
           <label><input type="checkbox" id="c-bagno" checked><i class="pallino bagno"></i><span>Bagni pubblici</span></label>
-          <label><input type="checkbox" id="c-bagno-aperto" checked><i class="pallino bagno aperto"></i><span>Bagni nei locali, aperti a tutti</span></label>
-          <label><input type="checkbox" id="c-bagno-clienti" checked><i class="pallino bagno clienti"></i><span>Bagni nei locali, per clienti o non indicato</span></label>
           <label><input type="checkbox" id="c-acqua" checked><i class="pallino acqua"></i><span>Fontanelle</span></label>
+          <label><input type="checkbox" id="c-bar" checked><i class="pallino bar"></i><span>Bar e altri locali con bagno</span></label>
           <p class="filtri-titolo filtri-sezione">Solo se indicato</p>
           <label><input type="checkbox" id="f-rotelle"><span>Accessibili in sedia a rotelle</span></label>
+          <label><input type="checkbox" id="f-bagno"><span>Bar con bagno</span></label>
           <label><input type="checkbox" id="f-versamento"><span>Bancomat con versamento contanti</span></label>
         </div>
       </div>
@@ -58,7 +58,7 @@
     </header>
 
     <main class="corpo">
-      <div id="mappa" class="mappa" role="application" aria-label="Mappa di bancomat, bagni e fontanelle"></div>
+      <div id="mappa" class="mappa" role="application" aria-label="Mappa di bancomat, bagni, fontanelle e bar"></div>
       <div class="fab-col">
         <button class="fab" id="btn-centra" type="button" aria-label="Torna alla mia posizione">
           <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
@@ -77,6 +77,7 @@
           <button class="pill-azione bancomat" data-vicino="bancomat" type="button">Bancomat</button>
           <button class="pill-azione bagno" data-vicino="bagno" type="button">Bagno</button>
           <button class="pill-azione acqua" data-vicino="acqua" type="button">Acqua</button>
+          <button class="pill-azione bar" data-vicino="bar" type="button">Bar</button>
         </div>
       </div>
     </main>
@@ -105,9 +106,9 @@
   <div class="toast" id="toast" role="status" hidden></div>
 
   <script src="leaflet/leaflet.js"></script>
-  <script src="config.js?v=4"></script>
-  <script src="core.js?v=5"></script>
-  <script src="app.js?v=4"></script>
+  <script src="config.js?v=6"></script>
+  <script src="core.js?v=6"></script>
+  <script src="app.js?v=6"></script>
   <script src="bussola.js?v=1"></script>
 </body>
 </html>

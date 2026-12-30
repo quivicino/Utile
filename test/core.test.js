@@ -68,11 +68,12 @@ test("ordine per distanza, raggio e orari in italiano", () => {
   assert.equal(QU.testoOrari("Mo-Fr 08:20-13:35; Sa,Su off"), "lun-ven 08:20-13:35; sab, dom chiuso");
 });
 
-test("bagni: pubblici, nei locali aperti a tutti o per clienti; privati no", () => {
+test("bagni: i pubblici da soli, quelli nei locali tra i bar; privati no", () => {
   const r = cerca(punto(0, 0, { amenity: "toilets", fee: "yes", charge: "1 EUR", changing_table: "yes", wheelchair: "yes" }),
     punto(200, 0, { amenity: "cafe", toilets: "yes" }), punto(300, 0, { amenity: "toilets", access: "private" }),
     punto(400, 0, { amenity: "townhall", toilets: "yes", "toilets:access": "yes", name: "Municipio" }));
-  assert.deepEqual(r.map(QU.sottotitolo), ["Bagno pubblico", "In un locale · accesso non indicato", "Presso Municipio · aperto a tutti"]);
+  assert.deepEqual(r.map(QU.sottotitolo), ["Bagno pubblico", "Bar", "Municipio"]);
+  assert.deepEqual(r.map((v) => [v.categoria, det(v).Bagno]), [["bagno", undefined], ["bar", "sì, accesso non indicato"], ["bar", "sì, aperto a tutti"]]);
   assert.deepEqual(det(r[0]), { Costo: "a pagamento (1 EUR)", Orari: "non indicato", "Sedia a rotelle": "sì", Fasciatoio: "sì" });
 });
 
@@ -100,10 +101,15 @@ test("banche e poste senza indicazione: bancomat probabile, ma non se atm=no o s
   assert.equal(QU.sottotitolo(r[0]), "Banca · bancomat probabile, non confermato");
 });
 
-test("bagni nei locali: due bar confinanti restano due, il bar vicino a un bagno pubblico resta", () => {
-  const bar = (n, name, altro) => punto(n, 0, { amenity: "bar", toilets: "yes", name, ...altro });
-  const r = cerca(bar(0, "Bar Uno", { "toilets:access": "customers" }), bar(8, "Bar Due"), punto(30, 0, { amenity: "toilets" }),
-    bar(100, "Casa", { access: "private" }), bar(200, "Bar Tre", { "toilets:access": "no" }), bar(250, "Bar Quattro", { "toilets:access": "key" }), punto(300, 0, { amenity: "toilets", access: "customers" }));
-  assert.deepEqual(r.map((v) => [v.gruppo, QU.sottotitolo(v)]), [["clienti", "Presso Bar Uno · solo clienti"],
-    ["clienti", "Presso Bar Due · accesso non indicato"], ["pubblico", "Bagno pubblico"], ["clienti", "Bagno per i clienti"]]);
+test("bar: confinanti separati, punto ed edificio uniti, il bagno per clienti diventa un dato del bar", () => {
+  const bar = (n, name, altro) => punto(n, 0, { amenity: "bar", name, ...altro });
+  const r = cerca(bar(0, "Bar Uno", { toilets: "yes", "toilets:access": "customers" }), bar(8, "Bar Due"), punto(20, 0, { amenity: "toilets" }),
+    bar(100, "Privato", { access: "private" }), bar(200, "Bar Tre", { toilets: "yes", "toilets:access": "key" }),
+    bar(300, "Caffè Quattro", { opening_hours: "24/7" }), edificio(296, 0, 8, { amenity: "cafe", name: "Quattro", toilets: "yes" }),
+    punto(306, 0, { amenity: "toilets", access: "customers", fee: "no" }), punto(500, 0, { amenity: "toilets", access: "customers" }),
+    bar(600, "Bar Cinque", { toilets: "no" }));
+  assert.deepEqual(r.map((v) => [QU.titolo(v), det(v).Bagno]), [["Bar Uno", "sì, solo clienti"], ["Bar Due", "non indicato"],
+    ["Bagno pubblico", undefined], ["Bar Tre", "sì, si chiede la chiave"], ["Caffè Quattro", "sì, solo clienti, gratuito"],
+    ["Bagno per i clienti", "sì, solo clienti"], ["Bar Cinque", "no"]]);
+  assert.equal(det(r[4]).Orari, "sempre, 24 ore su 24");
 });

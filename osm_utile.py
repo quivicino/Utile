@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Qui Utile - estrae bancomat, bagni pubblici e fontanelle di tutta l'Italia dal PBF di Geofabrik.
+Qui Utile - estrae bancomat, bagni pubblici, fontanelle e bar di tutta l'Italia dal PBF di Geofabrik.
 Gira sul computer di paolo, accanto a osm_italia.py, che ogni mattina aggiorna italy-latest.osm.pbf.
 Non tocca il PBF, gli altri script o i loro file.
 
@@ -31,11 +31,13 @@ USCITA = os.path.join(CARTELLA, "uscita", "utile.json.gz")
 # Prima scrematura veloce, poi serve(): stessi filtri di queryOverpass in core.js
 FILTRO = [("amenity", "atm"), ("amenity", "toilets"), ("amenity", "drinking_water"),
           ("amenity", "bank"), ("amenity", "post_office"),
+          ("amenity", "bar"), ("amenity", "cafe"), ("amenity", "pub"),
           ("atm", "yes"), ("toilets", "yes"), ("drinking_water", "yes")]
 
 
 def serve(t):
-    if t.get("amenity") in ("atm", "bank", "post_office", "toilets", "drinking_water") or t.get("atm") == "yes":
+    if t.get("amenity") in ("atm", "bank", "post_office", "toilets", "drinking_water",
+                            "bar", "cafe", "pub") or t.get("atm") == "yes":
         return True
     if t.get("toilets") == "yes":
         return True

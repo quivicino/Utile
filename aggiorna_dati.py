@@ -45,7 +45,7 @@ SITO = os.environ.get("SITO", "").rstrip("/")
 
 # Solo i dati che l'app usa
 TAG_UTILI = {
-    "amenity", "shop", "atm", "name", "brand", "operator", "access", "opening_hours", "opening_hours:atm",
+    "amenity", "shop", "tourism", "leisure", "atm", "name", "brand", "operator", "access", "opening_hours", "opening_hours:atm",
     "cash_in", "atm:cash_in", "wheelchair", "addr:street", "addr:housenumber",
     "atm:operator", "operator:atm", "atm:brand",
     "toilets", "toilets:access", "toilets:fee", "toilets:charge", "toilets:opening_hours", "toilets:wheelchair",
@@ -60,7 +60,7 @@ def scarica(bbox):
     # Stessi filtri di queryOverpass in core.js
     q = f"""[out:json][timeout:300];
 (
-  nwr["amenity"~"^(atm|bank|post_office|toilets|drinking_water)$"]{a};
+  nwr["amenity"~"^(atm|bank|post_office|toilets|drinking_water|bar|cafe|pub)$"]{a};
   nwr["atm"="yes"]{a};
   nwr["toilets"="yes"]{a};
   nwr["drinking_water"="yes"]["amenity"="fountain"]{a};
@@ -107,15 +107,13 @@ _copia = None
 
 
 def controlla(elementi):
-    """Scarta i file incompleti o fatti prima che si raccogliessero anche tutte le banche e i bagni nei locali."""
+    """Scarta i file incompleti o fatti prima che si raccogliessero anche banche e bar."""
     if len(elementi) < MINIMO:
         raise ValueError(f"solo {len(elementi)} elementi")
     if not any(el["tags"].get("amenity") == "bank" and "atm" not in el["tags"] for el in elementi):
         raise ValueError("file di una versione precedente, senza le banche")
-    # Un bar senza bancomat e senza toilets:access c'è solo se si raccolgono tutti i toilets=yes
-    if not any(el["tags"].get("toilets") == "yes" and el["tags"].get("amenity") in ("bar", "cafe", "restaurant")
-               and "toilets:access" not in el["tags"] and el["tags"].get("atm") != "yes" for el in elementi):
-        raise ValueError("file di una versione precedente, senza i bagni nei locali")
+    if not any(el["tags"].get("amenity") == "bar" and "toilets" not in el["tags"] and "atm" not in el["tags"] for el in elementi):
+        raise ValueError("file di una versione precedente, senza tutti i bar")
 
 
 def dal_computer(nome, bbox):

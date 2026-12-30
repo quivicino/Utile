@@ -1,6 +1,6 @@
 # Qui Utile
 
-Web app della famiglia «Qui …» (marchio Qui Vicino): bancomat, bagni pubblici e fontanelle vicino alla tua posizione,
+Web app della famiglia «Qui …» (marchio Qui Vicino): bancomat, bagni pubblici, fontanelle e bar vicino alla tua posizione,
 sulla mappa e in elenco per distanza. Prima zona: la Lombardia. Base di partenza: Qui Parking.
 
 ## Dati
@@ -10,7 +10,8 @@ OpenStreetMap. Le stesse ricerche stanno in `core.js` (`queryOverpass`), `aggior
 | Tipo | Cosa si cerca | Dettagli |
 |---|---|---|
 | Bancomat | `amenity=atm`, `atm=yes`; come «probabili» `amenity=bank` e `amenity=post_office` senza `atm` | banca, orari, versamento contanti, sedia a rotelle |
-| Bagni | `amenity=toilets`; `toilets=yes` in un locale, distinti tra aperti a tutti (`toilets:access=yes`, o in stazione) e per clienti o con accesso non indicato | costo, orari, sedia a rotelle, fasciatoio |
+| Bagni pubblici | `amenity=toilets`, tranne quelli per i soli clienti | costo, orari, sedia a rotelle, fasciatoio |
+| Bar | `amenity=bar`, `cafe`, `pub`; altri luoghi con `toilets=yes`; `amenity=toilets` con `access=customers` | bagno (aperto a tutti, solo clienti, accesso non indicato), orari, sedia a rotelle |
 | Fontanelle | `amenity=drinking_water`; fontane, rubinetti, pozzi e sorgenti con `drinking_water=yes` | orari, bottiglie, sedia a rotelle |
 
 Se un dato manca c'è scritto «non indicato». Se si conoscono solo gli orari o l'accesso della banca (o del luogo che ospita),
@@ -28,7 +29,9 @@ Le regole stanno in `core.js`, funzioni `unisci…`:
 - banche diverse e note non vengono mai unite; sportelli della stessa banca entro 20 m diventano una voce con il loro numero;
 - sportello e banca (o ufficio, o negozio) entro 40 m, 25 m se la banca di uno dei due non è nota: resta lo sportello, completato con i dati della sede;
 - una banca o un ufficio postale «probabile» sparisce se vicino ha un bancomat confermato della stessa banca;
-- bagni entro 15 m (uomini e donne, punto ed edificio) e fontanelle entro 5 m: una voce sola; locali diversi restano separati.
+- bagni entro 15 m (uomini e donne, punto ed edificio) e fontanelle entro 5 m: una voce sola;
+- bar e locali con lo stesso nome entro 15 m: una voce sola; un bagno per clienti entro 15 m diventa un dato del locale;
+- un locale che non è un bar sparisce se il suo bagno è già tra i pubblici.
 
 ## File
 

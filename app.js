@@ -40,8 +40,8 @@
   $("sfondo").addEventListener("change", (e) => impostaSfondo(e.target.value));
 
   const livelli = { raggio: L.layerGroup().addTo(mappa), voci: L.layerGroup().addTo(mappa), io: L.layerGroup().addTo(mappa) };
-  // Da lontano i segnaposto diventano puntini, per non coprirsi a vicenda
-  const aggiornaZoom = () => $("mappa").classList.toggle("lontano", mappa.getZoom() < 14);
+  // Da lontano i segnaposto diventano puntini, per non coprirsi a vicenda; prima, se sono tanti (centro città)
+  const aggiornaZoom = () => $("mappa").classList.toggle("lontano", mappa.getZoom() < ($("lista").childElementCount > 150 ? 16 : 14));
   mappa.on("zoomend", aggiornaZoom);
   mappa.on("dragstart", () => { stato.seguiGps = false; });
 
@@ -188,15 +188,18 @@
   const CATEGORIE = {
     bancomat: { nome: "Bancomat", nessuno: "Nessun bancomat", segno: "€" },
     bagno: { nome: "Bagno", nessuno: "Nessun bagno", segno: "WC" },
-    acqua: { nome: "Fontanella", nessuno: "Nessuna fontanella", segno: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 2.5S5 10.6 5 15a7 7 0 0 0 14 0c0-4.4-7-12.5-7-12.5Z" fill="currentColor"/></svg>' }
+    acqua: { nome: "Fontanella", nessuno: "Nessuna fontanella", segno: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 2.5S5 10.6 5 15a7 7 0 0 0 14 0c0-4.4-7-12.5-7-12.5Z" fill="currentColor"/></svg>' },
+    bar: { nome: "Bar", nessuno: "Nessun bar", segno: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9Z" fill="currentColor"/><path d="M16 10.5h1.5a2.5 2.5 0 0 1 0 5H16M8 3v3M12 3v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' }
   };
-  const casella = (v) => v.probabile ? "c-probabile" : v.gruppo && v.gruppo !== "pubblico" ? "c-bagno-" + v.gruppo : "c-" + v.categoria;
-  // Da proporre solo se non c'è di meglio: bancomat non confermati, bagni per clienti o con accesso non indicato
-  const ripiego = (v) => v.probabile || v.gruppo === "clienti";
+  // Gli altri locali con bagno hanno il colore dei bar ma il segno WC
+  const segno = (v) => v.categoria === "bar" && v.tipo !== "bar" ? "WC" : CATEGORIE[v.categoria].segno;
+  const nomeTipo = (v) => v.categoria === "bar" && v.tipo !== "bar" ? "Locale con bagno" : CATEGORIE[v.categoria].nome;
+  const casella = (v) => v.probabile ? "c-probabile" : "c-" + v.categoria;
   const visibili = () => stato.voci.filter((v) => $(casella(v)).checked &&
-    (v.categoria !== "bancomat" || !$("f-versamento").checked || QU.versa(v)) && (!$("f-rotelle").checked || QU.accessibile(v)));
+    (v.categoria !== "bancomat" || !$("f-versamento").checked || QU.versa(v)) &&
+    (v.categoria !== "bar" || !$("f-bagno").checked || QU.haBagno(v)) && (!$("f-rotelle").checked || QU.accessibile(v)));
 
-  const classe = (v) => v.categoria + (v.probabile ? " probabile" : v.gruppo ? " " + v.gruppo : "");
+  const classe = (v) => v.categoria + (v.probabile ? " probabile" : segno(v) === "WC" ? " wc" : "");
   function linkNavigatore(v) {
     const dove = v.lat.toFixed(6) + "," + v.lon.toFixed(6);
     return $("navigatore").value === "apple"
@@ -239,8 +242,9 @@
     if (aperto) aperto.close();
     for (const v of voci) {
       L.marker([v.lat, v.lon], {
-        icon: L.divIcon({ className: "mk-box", html: `<div class="mk ${classe(v)}">${CATEGORIE[v.categoria].segno}${v.quanti > 1 ? `<i>${v.quanti}</i>` : ""}</div>`, iconSize: [32, 32] }),
-        title: QU.titolo(v), alt: CATEGORIE[v.categoria].nome + ": " + QU.titolo(v)
+        icon: L.divIcon({ className: "mk-box", html: `<div class="mk ${classe(v)}">${segno(v)}${v.quanti > 1 ? `<i>${v.quanti}</i>` : v.tipo === "bar" && QU.haBagno(v) ? "<i>WC</i>" : ""}</div>`, iconSize: [32, 32] }),
+        title: QU.titolo(v), alt: nomeTipo(v) + ": " + QU.titolo(v),
+        zIndexOffset: v.categoria === "bar" ? -100000 : 0   // i bar sono tanti: stanno sotto agli altri
       }).on("click", () => apriRiquadro(v)).addTo(livelli.voci);
     }
     $("badge-elenco").hidden = !voci.length;
@@ -254,12 +258,13 @@
       li.textContent = stato.voci.length ? "Niente con i filtri scelti: spesso il dato non è indicato. Togli un filtro o allarga il raggio."
         : stato.caricato ? "Qui non è segnato niente. Prova ad allargare il raggio." : "Ancora nessun dato da mostrare.";
       ol.append(li);
+      aggiornaZoom();
       return;
     }
     for (const v of voci) {
       const li = document.createElement("li");
       li.innerHTML = `<button type="button" class="voce">
-        <span class="icona ${classe(v)}">${CATEGORIE[v.categoria].segno}</span>
+        <span class="icona ${classe(v)}">${segno(v)}</span>
         <span class="voce-testo"><b>${esc(QU.titolo(v))}</b>${QU.sottotitolo(v) === QU.titolo(v) ? "" : `<small>${esc(QU.sottotitolo(v))}</small>`}
           ${QU.dettagli(v).filter(([nome, t]) => nome !== "Banca" || t === QU.NON_INDICATO)
             .map(([nome, t]) => `<small>${nome}: ${valore(t)}</small>`).join("")}</span>
@@ -267,6 +272,7 @@
       li.firstChild.addEventListener("click", () => { chiudiElenco(); mostra(v); });
       ol.append(li);
     }
+    aggiornaZoom();
   }
 
   function mostra(v) {
@@ -279,8 +285,14 @@
     b.addEventListener("click", () => {
       const c = CATEGORIE[b.dataset.vicino];
       if (!stato.caricato) { toast(stato.centro ? "I dati non sono ancora arrivati." : "Serve la tua posizione, oppure cerca un indirizzo."); return; }
-      const vicini = visibili().filter((x) => x.categoria === b.dataset.vicino);
-      const v = vicini.find((x) => !ripiego(x)) || vicini[0];
+      const tutti = visibili();
+      // "Bar" propone solo bar veri; "Bagno", se non ce n'è uno pubblico, quello di un locale, meglio se aperto a tutti
+      let vicini = tutti.filter((x) => x.categoria === b.dataset.vicino && x.tipo !== "locale" && x.tipo !== "servizi");
+      if (!vicini.length && b.dataset.vicino === "bagno") {
+        const locali = tutti.filter(QU.haBagno);
+        vicini = [locali.find((x) => x.bagno === "aperto") || locali[0]].filter(Boolean);
+      }
+      const v = vicini.find((x) => !x.probabile) || vicini[0];
       if (v) mostra(v);
       else toast(c.nessuno + " entro " + QU.formattaDistanza(stato.raggio) + ($("filtri-num").hidden ? ". Prova ad allargare il raggio." : " con i filtri scelti."));
     });
@@ -402,7 +414,7 @@
   }
   $("btn-filtri").addEventListener("click", () => apriFiltri($("filtri-lista").hidden));
   document.addEventListener("pointerdown", (e) => { if (!$("filtri-menu").contains(e.target)) apriFiltri(false); });
-  // Il numerino conta le scelte cambiate rispetto a quelle iniziali (tre tipi mostrati, nessun filtro)
+  // Il numerino conta le scelte cambiate rispetto a quelle iniziali (tutti i tipi mostrati, nessun filtro)
   const scelte = [...document.querySelectorAll("#filtri-lista input")];
   function contaFiltri() {
     const n = scelte.filter((x) => x.checked !== x.defaultChecked).length;
